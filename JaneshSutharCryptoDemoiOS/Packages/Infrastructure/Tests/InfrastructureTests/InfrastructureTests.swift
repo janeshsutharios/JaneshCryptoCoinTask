@@ -1,6 +1,9 @@
 import XCTest
-import Domain
 @testable import Infrastructure
+
+private struct NetworkTestPayload: Decodable, Sendable {
+    let value: String
+}
 
 final class MockNetworkSession: NetworkSessionProtocol, @unchecked Sendable {
     var capturedRequest: URLRequest?
@@ -40,33 +43,32 @@ final class InfrastructureTests: XCTestCase {
     // MARK: - NetworkManager Tests
     func testRequest_mergesCustomHeadersWithDefaultContentType() async throws {
         let session = MockNetworkSession()
-        let json = #"[{"id":"btc","name":"Bitcoin","symbol":"BTC","type":"coin","is_active":true,"is_new":false}]"#
+        let json = #"{"value":"ok"}"#
         let url = URL(string: "https://raw.githubusercontent.com/coins")!
         let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!
         session.resultToReturn = .success((Data(json.utf8), response))
 
         let manager = NetworkManager(session: session)
         let endpoint = Endpoint.createGETEndpoint(path: "/coins", headers: ["Authorization": "Bearer token"])
-        let coins: [CryptoCoinEntity] = try await manager.request(endpoint: endpoint)
+        let payload: NetworkTestPayload = try await manager.request(endpoint: endpoint)
 
-        XCTAssertEqual(coins.count, 1)
-        XCTAssertEqual(coins.first?.symbol, "BTC")
+        XCTAssertEqual(payload.value, "ok")
         XCTAssertEqual(session.capturedRequest?.value(forHTTPHeaderField: "Content-Type"), "application/json")
         XCTAssertEqual(session.capturedRequest?.value(forHTTPHeaderField: "Authorization"), "Bearer token")
     }
 
     func testRequest_preservesDefaultContentTypeWhenEndpointHeadersNil() async throws {
         let session = MockNetworkSession()
-        let json = #"[]"#
+        let json = #"{"value":"ok"}"#
         let url = URL(string: "https://raw.githubusercontent.com/coins")!
         let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!
         session.resultToReturn = .success((Data(json.utf8), response))
 
         let manager = NetworkManager(session: session)
         let endpoint = Endpoint.createGETEndpoint(path: "/coins")
-        let coins: [CryptoCoinEntity] = try await manager.request(endpoint: endpoint)
+        let payload: NetworkTestPayload = try await manager.request(endpoint: endpoint)
 
-        XCTAssertTrue(coins.isEmpty)
+        XCTAssertEqual(payload.value, "ok")
         XCTAssertEqual(session.capturedRequest?.value(forHTTPHeaderField: "Content-Type"), "application/json")
     }
 
@@ -80,7 +82,7 @@ final class InfrastructureTests: XCTestCase {
         let endpoint = Endpoint.createGETEndpoint(path: "/coins")
 
         do {
-            let _: [CryptoCoinEntity] = try await manager.request(endpoint: endpoint)
+            let _: NetworkTestPayload = try await manager.request(endpoint: endpoint)
             XCTFail("Expected requestFailed")
         } catch NetworkError.requestFailed(let code) {
             XCTAssertEqual(code, 404)
@@ -99,7 +101,7 @@ final class InfrastructureTests: XCTestCase {
         let endpoint = Endpoint.createGETEndpoint(path: "/coins")
 
         do {
-            let _: [CryptoCoinEntity] = try await manager.request(endpoint: endpoint)
+            let _: NetworkTestPayload = try await manager.request(endpoint: endpoint)
             XCTFail("Expected noData")
         } catch NetworkError.noData {
             // Expected
@@ -118,7 +120,7 @@ final class InfrastructureTests: XCTestCase {
         let endpoint = Endpoint.createGETEndpoint(path: "/coins")
 
         do {
-            let _: [CryptoCoinEntity] = try await manager.request(endpoint: endpoint)
+            let _: NetworkTestPayload = try await manager.request(endpoint: endpoint)
             XCTFail("Expected decodingError")
         } catch NetworkError.decodingError {
             // Expected
@@ -135,7 +137,7 @@ final class InfrastructureTests: XCTestCase {
         let endpoint = Endpoint.createGETEndpoint(path: "/coins")
 
         do {
-            let _: [CryptoCoinEntity] = try await manager.request(endpoint: endpoint)
+            let _: NetworkTestPayload = try await manager.request(endpoint: endpoint)
             XCTFail("Expected noInternet")
         } catch NetworkError.noInternet {
             // Expected

@@ -16,7 +16,11 @@ public struct URLSessionTransport: NetworkSessionProtocol {
     }
 }
 
-public actor NetworkManager {
+public protocol NetworkClientProtocol: Sendable {
+    func request<T: Decodable & Sendable>(endpoint: Endpoint) async throws -> T
+}
+
+public actor NetworkManager: NetworkClientProtocol {
     private let session: any NetworkSessionProtocol
 
     public init(session: any NetworkSessionProtocol = URLSessionTransport()) {
@@ -24,7 +28,7 @@ public actor NetworkManager {
     }
 
     // Optimized request method using async/await
-    public func request<T: Decodable>(endpoint: Endpoint) async throws -> T {
+    public func request<T: Decodable & Sendable>(endpoint: Endpoint) async throws -> T {
         // Validate the URL
         guard !endpoint.fullUrl.isEmpty, let url = URL(string: endpoint.fullUrl) else {
             throw NetworkError.invalidURL

@@ -26,7 +26,7 @@ public actor CryptoLocalDataSourceImpl: CryptoLocalDataSource {
                 let coreDataCoins = try context.fetch(fetchRequest)
                 return coreDataCoins.map { $0.toDomain() }
             } catch {
-                throw LocalStorageError.objectNotFound
+                throw LocalStorageError.fetchFailed(error)
             }
         }
     }

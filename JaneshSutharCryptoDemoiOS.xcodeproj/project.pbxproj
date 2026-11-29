@@ -251,6 +251,11 @@
 			);
 			mainGroup = 10405A1E2D3D67900028CE7E;
 			packageReferences = (
+				AA2000012F00000100000001 /* Common */,
+				AA2000012F00000100000002 /* Domain */,
+				AA2000012F00000100000003 /* Infrastructure */,
+				AA2000012F00000100000004 /* Data */,
+				AA2000012F00000100000005 /* Presentation */,
 			);
 			productRefGroup = 10405A282D3D67900028CE7E /* Products */;
 			projectDirPath = "";
@@ -587,25 +592,53 @@
 /* Begin XCSwiftPackageProductDependency section */
 		10DB16DB2D3D756000C78B02 /* Common */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = AA2000012F00000100000001 /* Common */;
 			productName = Common;
 		};
 		10DB16DE2D3D757300C78B02 /* Data */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = AA2000012F00000100000004 /* Data */;
 			productName = Data;
 		};
 		10DB16E12D3D758600C78B02 /* Presentation */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = AA2000012F00000100000005 /* Presentation */;
 			productName = Presentation;
 		};
 		10DB16E42D3D75CC00C78B02 /* Domain */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = AA2000012F00000100000002 /* Domain */;
 			productName = Domain;
 		};
 		10DB16E72D3D75DA00C78B02 /* Infrastructure */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = AA2000012F00000100000003 /* Infrastructure */;
 			productName = Infrastructure;
 		};
 /* End XCSwiftPackageProductDependency section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		AA2000012F00000100000001 /* Common */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = JaneshSutharCryptoDemoiOS/Packages/Common;
+		};
+		AA2000012F00000100000002 /* Domain */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = JaneshSutharCryptoDemoiOS/Packages/Domain;
+		};
+		AA2000012F00000100000003 /* Infrastructure */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = JaneshSutharCryptoDemoiOS/Packages/Infrastructure;
+		};
+		AA2000012F00000100000004 /* Data */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = JaneshSutharCryptoDemoiOS/Packages/Data;
+		};
+		AA2000012F00000100000005 /* Presentation */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = JaneshSutharCryptoDemoiOS/Packages/Presentation;
+		};
+/* End XCLocalSwiftPackageReference section */
 	};
 	rootObject = 10405A1F2D3D67900028CE7E /* Project object */;
 }

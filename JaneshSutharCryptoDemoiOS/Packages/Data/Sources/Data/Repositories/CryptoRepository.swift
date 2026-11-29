@@ -30,17 +30,17 @@ public actor CryptoRepository: CryptoRepositoryProtocol {
         }
     }
 
-    public func getCryptoCoinsFromNetwork() async throws -> [CryptoCoinEntity] {
+    private func getCryptoCoinsFromNetwork() async throws -> [CryptoCoinEntity] {
         let networkCoins = try await networkDataSource.fetchCryptoCoins()
         try await localDataSource.saveCryptoCoins(networkCoins)
         return networkCoins
     }
 
-    public func getCryptoCoinsFromCache() async throws -> [CryptoCoinEntity] {
+    private func getCryptoCoinsFromCache() async throws -> [CryptoCoinEntity] {
         try await localDataSource.fetchCryptoCoins()
     }
 
-    public func saveCryptoCoinsIntoCache(_ coins: [CryptoCoinEntity]) async throws {
+    private func saveCryptoCoinsIntoCache(_ coins: [CryptoCoinEntity]) async throws {
         try await localDataSource.saveCryptoCoins(coins)
     }
 }

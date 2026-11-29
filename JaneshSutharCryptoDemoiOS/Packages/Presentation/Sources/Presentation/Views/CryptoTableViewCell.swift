@@ -43,7 +43,7 @@ class CryptoTableViewCell: UITableViewCell {
         newTagLabel.isHidden = true // Initially hidden
         newTagLabel.text = "NEW"
         newTagLabel.textColor = .label
-        newTagLabel.font = UIFont.systemFont(ofSize: LayoutConstants.samllFontSize, weight: .bold)
+        newTagLabel.font = UIFont.systemFont(ofSize: LayoutConstants.smallFontSize, weight: .bold)
         newTagLabel.backgroundColor = .systemGreen
         newTagLabel.translatesAutoresizingMaskIntoConstraints = false // Disable autoresizing mask translation to constraints
         newTagLabel.transform = CGAffineTransform(rotationAngle: .pi / 4) // 45 degrees

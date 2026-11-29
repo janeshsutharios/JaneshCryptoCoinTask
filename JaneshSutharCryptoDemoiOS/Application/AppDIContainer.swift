@@ -13,11 +13,10 @@ import Presentation
 
 @MainActor
 final class AppDIContainer {
-    static func makeCoinListViewController() throws -> UIViewController {
+    static func makeCoinListViewController() async throws -> UIViewController {
         let networkManager = NetworkManager()
-        let apiService = NetworkServiceManager(networkManager: networkManager)
-        let networkDataSource = CryptoNetworkDataSourceImpl(apiService: apiService)
-        let coreDataHelper = try CoreDataHelper()
+        let networkDataSource = CryptoNetworkDataSourceImpl(networkClient: networkManager)
+        let coreDataHelper = try await CoreDataHelper()
         let localDataSource = CryptoLocalDataSourceImpl(coreDataHelper: coreDataHelper)
         let repository = CryptoRepository(networkDataSource: networkDataSource, localDataSource: localDataSource)
         let useCase = FetchCryptoCoinsUseCase(repository: repository)

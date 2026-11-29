@@ -12,10 +12,4 @@ final class CommonTests: XCTestCase {
         let result = Localization.localizedString(for: "nonexistent_fmt_xyz", defaultValue: "Hello %@", args: "World")
         XCTAssertEqual(result, "Hello World")
     }
-
-    func testReachability_protocolConformanceDoesNotCrash() {
-        let reachability: any NetworkReachabilityProtocol = Reachability()
-        let connected = reachability.isConnectedToNetwork()
-        XCTAssertTrue(connected == true || connected == false)
-    }
 }

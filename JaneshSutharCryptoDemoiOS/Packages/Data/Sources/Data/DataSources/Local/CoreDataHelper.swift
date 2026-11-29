@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import Domain
 @preconcurrency import CoreData
 
 public enum CoreDataError: Error, Sendable {
@@ -17,7 +16,7 @@ public enum CoreDataError: Error, Sendable {
 public actor CoreDataHelper {
     private let persistentContainer: NSPersistentContainer
 
-    public init(inMemory: Bool = false) throws {
+    public init(inMemory: Bool = false) async throws {
         guard let modelURL = Bundle.module.url(forResource: "CryptoCoin", withExtension: "momd"),
               let model = NSManagedObjectModel(contentsOf: modelURL) else {
             throw CoreDataError.modelNotFound
@@ -28,12 +27,14 @@ public actor CoreDataHelper {
             description.url = URL(fileURLWithPath: "/dev/null")
             container.persistentStoreDescriptions = [description]
         }
-        var storeError: (any Error)?
-        container.loadPersistentStores { _, error in
-            storeError = error
-        }
-        if let error = storeError {
-            throw CoreDataError.storeLoadFailed(error)
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
+            container.loadPersistentStores { _, error in
+                if let error {
+                    continuation.resume(throwing: CoreDataError.storeLoadFailed(error))
+                } else {
+                    continuation.resume()
+                }
+            }
         }
         container.viewContext.automaticallyMergesChangesFromParent = true
         self.persistentContainer = container

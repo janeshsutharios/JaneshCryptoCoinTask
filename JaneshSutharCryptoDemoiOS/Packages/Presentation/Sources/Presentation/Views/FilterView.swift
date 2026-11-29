@@ -43,7 +43,7 @@ class FilterView: UIView {
             button.layer.borderWidth = 1
             button.layer.borderColor = UIColor.systemBlue.cgColor
             button.addTarget(self, action: #selector(toggleFilterSelection(_:)), for: .touchUpInside)
-            button.titleLabel?.font = UIFont.systemFont(ofSize: LayoutConstants.samllFontSize)
+            button.titleLabel?.font = UIFont.systemFont(ofSize: LayoutConstants.smallFontSize)
             buttons.append(button)
         }
 

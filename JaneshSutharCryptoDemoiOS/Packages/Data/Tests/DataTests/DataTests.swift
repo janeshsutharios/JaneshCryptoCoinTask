@@ -35,13 +35,13 @@ final class MockLocalDataSource: CryptoLocalDataSource, @unchecked Sendable {
     }
 }
 
-final class MockAPIService: APIServiceProtocol, @unchecked Sendable {
-    var coins: [CryptoCoinEntity] = []
+final class MockNetworkClient: NetworkClientProtocol, @unchecked Sendable {
+    var data = Data("[]".utf8)
     var errorToThrow: (any Error)?
 
-    func fetchCryptoCoins() async throws -> [CryptoCoinEntity] {
+    func request<T: Decodable & Sendable>(endpoint: Endpoint) async throws -> T {
         if let errorToThrow { throw errorToThrow }
-        return coins
+        return try JSONDecoder().decode(T.self, from: data)
     }
 }
 
@@ -53,7 +53,7 @@ final class DataTests: XCTestCase {
 
     override func setUp() async throws {
         try await super.setUp()
-        coreDataHelper = try CoreDataHelper(inMemory: true)
+        coreDataHelper = try await CoreDataHelper(inMemory: true)
         localDataSource = CryptoLocalDataSourceImpl(coreDataHelper: coreDataHelper)
     }
 
@@ -154,14 +154,37 @@ final class DataTests: XCTestCase {
         }
     }
 
+    func testRepositoryFetch_networkAndCacheFailurePropagatesNetworkError() async {
+        let networkDS = MockNetworkDataSource()
+        let localDS = MockLocalDataSource()
+        networkDS.errorToThrow = NetworkError.noInternet
+        localDS.fetchError = LocalStorageError.fetchFailed(NSError(domain: "CoreData", code: 1))
+        let repository = CryptoRepository(networkDataSource: networkDS, localDataSource: localDS)
+
+        do {
+            _ = try await repository.fetchCryptoCoins()
+            XCTFail("Expected network error when no cached data can be read")
+        } catch NetworkError.noInternet {
+            // The existing policy preserves the network failure when fallback is unavailable.
+        } catch {
+            XCTFail("Unexpected error: \(error)")
+        }
+    }
+
     // MARK: - Network Data Source Tests
-    func testNetworkDataSource_usesAPIServiceProtocol() async throws {
-        let apiService = MockAPIService()
-        apiService.coins = [CryptoCoinEntity(name: "Cardano", symbol: "ADA", type: "coin", isActive: true, isNew: false, id: "ada")]
-        let dataSource = CryptoNetworkDataSourceImpl(apiService: apiService)
+    func testNetworkDataSource_decodesDTOAndMapsToDomain() async throws {
+        let networkClient = MockNetworkClient()
+        networkClient.data = Data(#"[{"id":"ada","name":"Cardano","symbol":"ADA","type":"coin","is_active":true,"is_new":false}]"#.utf8)
+        let dataSource = CryptoNetworkDataSourceImpl(networkClient: networkClient)
 
         let coins = try await dataSource.fetchCryptoCoins()
         XCTAssertEqual(coins.count, 1)
         XCTAssertEqual(coins.first?.symbol, "ADA")
+        XCTAssertEqual(coins.first?.id, "ada")
+    }
+
+    func testLocalStorageErrorProvidesLocalizedDescription() {
+        let error: any Error = LocalStorageError.fetchFailed(NSError(domain: "CoreData", code: 1))
+        XCTAssertTrue(error.localizedDescription.contains("Failed to fetch data"))
     }
 }

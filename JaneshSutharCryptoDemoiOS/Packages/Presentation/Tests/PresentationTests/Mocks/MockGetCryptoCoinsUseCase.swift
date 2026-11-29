@@ -21,8 +21,4 @@ final class MockGetCryptoCoinsUseCase: FetchCryptoCoinsUseCaseProtocol, @uncheck
         }
         return mockedCoins
     }
-
-    func execute(fromNetwork: Bool) async throws -> [CryptoCoinEntity] {
-        try await execute()
-    }
 }

@@ -7,7 +7,7 @@
 
 import Foundation
 
-public struct CryptoCoinEntity: Decodable, Sendable {
+public struct CryptoCoinEntity: Equatable, Hashable, Sendable {
     public let name: String
     public let symbol: String
     public let type: String
@@ -24,12 +24,4 @@ public struct CryptoCoinEntity: Decodable, Sendable {
         self.id = id
     }
 
-    public enum CodingKeys: String, CodingKey {
-        case id
-        case name
-        case symbol
-        case type
-        case isActive = "is_active"
-        case isNew = "is_new"
-    }
 }

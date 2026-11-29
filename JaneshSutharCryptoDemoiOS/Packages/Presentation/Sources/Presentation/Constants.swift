@@ -33,7 +33,7 @@ public struct LayoutConstants {
     public static let largeFontSize: CGFloat = 20.0
     public static let defaultFontSize: CGFloat = 16.0
     public static let mediumFontSize: CGFloat = 14.0
-    public static let samllFontSize: CGFloat = 12.0
+    public static let smallFontSize: CGFloat = 12.0
     
     // Corner radius for UI elements
     public static let defaultCornerRadius: CGFloat = 16.0
