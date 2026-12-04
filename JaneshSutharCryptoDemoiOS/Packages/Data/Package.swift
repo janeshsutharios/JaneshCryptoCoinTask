@@ -16,7 +16,6 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../Domain"),
-        .package(path: "../Common"),  
         .package(path: "../Infrastructure"),  
 
     ],
@@ -27,7 +26,7 @@ let package = Package(
         .target(
             name: "Data",
             dependencies: [
-                "Domain", "Common", "Infrastructure",],
+                "Domain", "Infrastructure",],
             resources: [
                 .process("DataSources/Local/Models/CryptoCoin.xcdatamodeld")
             ]),

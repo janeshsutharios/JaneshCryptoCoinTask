@@ -16,27 +16,30 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
         let window = UIWindow(windowScene: windowScene)
-        let setupError = configureRootViewController(in: window)
+        window.rootViewController = UIViewController()
         window.makeKeyAndVisible()
         self.window = window
-
-        if let setupError {
-            logger.error("Failed to initialize application dependencies: \(setupError.localizedDescription, privacy: .public)")
+        Task { @MainActor in
+            if let setupError = await configureRootViewController(in: window) {
+                logger.error("Failed to initialize application dependencies: \(setupError.localizedDescription, privacy: .public)")
+            }
         }
     }
 
     @discardableResult
-    private func configureRootViewController(in window: UIWindow) -> (any Error)? {
+    private func configureRootViewController(in window: UIWindow) async -> (any Error)? {
         do {
-            window.rootViewController = try AppDIContainer.makeCoinListViewController()
+            window.rootViewController = try await AppDIContainer.makeCoinListViewController()
             return nil
         } catch {
             let errorController = DependencyErrorViewController(
                 error: error,
                 onRetry: { [weak self, weak window] in
                     guard let self, let window else { return }
-                    if let retryError = self.configureRootViewController(in: window) {
-                        self.logger.error("Retry failed to initialize application dependencies: \(retryError.localizedDescription, privacy: .public)")
+                    Task { @MainActor in
+                        if let retryError = await self.configureRootViewController(in: window) {
+                            self.logger.error("Retry failed to initialize application dependencies: \(retryError.localizedDescription, privacy: .public)")
+                        }
                     }
                 }
             )

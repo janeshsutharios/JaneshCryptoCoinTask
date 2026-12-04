@@ -7,17 +7,20 @@
 
 import Foundation
 import Domain
-import Common
 import Infrastructure
 
 public actor CryptoNetworkDataSourceImpl: CryptoNetworkDataSource {
-    private let apiService: any APIServiceProtocol
+    private let networkClient: any NetworkClientProtocol
 
-    public init(apiService: any APIServiceProtocol) {
-        self.apiService = apiService
+    public init(networkClient: any NetworkClientProtocol) {
+        self.networkClient = networkClient
     }
 
     public func fetchCryptoCoins() async throws -> [CryptoCoinEntity] {
-        return try await apiService.fetchCryptoCoins()
+        let endpoint = Endpoint.createGETEndpoint(
+            path: "/janeshsutharios/REST_GET_API/refs/heads/main/crypto-coins.json"
+        )
+        let response: [CryptoCoinDTO] = try await networkClient.request(endpoint: endpoint)
+        return response.map { $0.toDomain() }
     }
 }

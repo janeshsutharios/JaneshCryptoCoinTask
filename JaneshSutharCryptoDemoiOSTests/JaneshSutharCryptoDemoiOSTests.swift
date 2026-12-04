@@ -12,8 +12,8 @@ import Presentation
 final class JaneshSutharCryptoDemoiOSTests: XCTestCase {
 
     @MainActor
-    func testAppDIContainer_buildsNavigationWithCryptoListViewController() throws {
-        let root = try AppDIContainer.makeCoinListViewController()
+    func testAppDIContainer_buildsNavigationWithCryptoListViewController() async throws {
+        let root = try await AppDIContainer.makeCoinListViewController()
         let navController = try XCTUnwrap(root as? UINavigationController)
         XCTAssertTrue(navController.viewControllers.first is CryptoListViewController)
     }
